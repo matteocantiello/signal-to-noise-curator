@@ -1,0 +1,37 @@
+version: "3.8"
+
+services:
+  curator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: signal-curator
+    env_file:
+      - .env
+    volumes:
+      # Mount credentials file (don't bake into image)
+      - ./credentials.json:/app/credentials.json:ro
+      # Mount logs directory for debugging
+      - ./logs:/app/logs
+    environment:
+      - PYTHONUNBUFFERED=1
+    # Run with verbose output
+    command: ["--verbose"]
+    restart: "no"
+
+  # Development service with dry-run
+  curator-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: signal-curator-dev
+    env_file:
+      - .env
+    volumes:
+      - ./credentials.json:/app/credentials.json:ro
+      - .:/app:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DRY_RUN=true
+    command: ["--dry-run", "--verbose"]
+    restart: "no"
